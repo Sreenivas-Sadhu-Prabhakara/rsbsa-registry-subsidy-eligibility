@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>RSBSA Registry &amp; Subsidy Eligibility · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RSBSA Registry &amp; Subsidy Eligibility <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your registry is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · Philippines</p>
+    <h1>Who in the coop is RSBSA-registered, who qualifies for which programme this season, and who has actually received it</h1>
+    <p class="lede">Keep each member's RSBSA number, parcels and crops in one register. Check every member against RCEF seed, RFFA cash assistance, fertilizer vouchers and fuel support for a season, then match the claims to see who is still owed and which claims do not add up.</p>
+    <div class="who">
+      <span class="pill">Farmer coops, IAs, LGU agriculture offices</span>
+      <span class="pill reg">RSBSA · RCEF · RA 11203</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Eligibility &amp; claims board</button>
+    <button type="button" data-tab="members" aria-pressed="false">Members &amp; parcels</button>
+    <button type="button" data-tab="programs" aria-pressed="false">Programmes</button>
+    <button type="button" data-tab="claims" aria-pressed="false">Claims ledger</button>
+    <button type="button" data-tab="data" aria-pressed="false">Import &amp; export</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- board -->
+  <section class="card panel" id="panel-board">
+    <h2>Eligibility and claim status for one programme and season</h2>
+    <div class="row3">
+      <div class="field"><label for="board-program">Programme</label><select id="board-program"></select></div>
+      <div class="field"><label for="board-season">Season <span class="hint">e.g. 2026 DS, 2026 WS</span></label><input type="text" id="board-season" list="season-list" value=""></div>
+      <div class="field"><label>&nbsp;</label><div class="btnrow"><button type="button" class="btn primary" id="board-refresh">Check</button><a class="btn ghost" id="board-csv" href="#" download>Master list CSV</a></div></div>
+    </div>
+    <datalist id="season-list"></datalist>
+    <p class="hint" id="board-basis"></p>
+    <div class="counts" id="board-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown" id="board-table">
+        <thead><tr><th>Status</th><th>Member</th><th>RSBSA no.</th><th class="num">Counted ha</th><th class="num">Entitled</th><th class="num">Claimed</th><th>Why / flags</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>Add a programme and some members to see the board.</p>
+    <p class="note">The board answers from your register and the rules you set for the programme, nothing else. It does not query the DA's RSBSA system: a member's status here is only as current as the last time someone updated it. A flag is a prompt to check the paper, not a finding.</p>
+  </section>
+
+  <!-- members -->
+  <section class="card panel" id="panel-members" hidden>
+    <h2>Members and their parcels</h2>
+    <div class="field"><label for="member-filter">Find <span class="hint">name, RSBSA number or barangay</span></label><input type="text" id="member-filter"></div>
+    <div class="tablewrap">
+      <table class="breakdown" id="member-table">
+        <thead><tr><th>Name</th><th>RSBSA no.</th><th>Status</th><th>Barangay</th><th class="num">Parcels</th><th class="num">Total ha</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub" id="member-form-title">Add a member</h3>
+    <form id="member-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="m-name">Name</label><input type="text" id="m-name" required></div>
+        <div class="field"><label for="m-rsbsa">RSBSA reference no.</label><input type="text" id="m-rsbsa"></div>
+        <div class="field"><label for="m-status">RSBSA status</label><select id="m-status"><option value="registered">Registered</option><option value="pending">Enrolment pending</option><option value="none">Not enrolled</option></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="m-updated">RSBSA record last updated</label><input type="date" id="m-updated"></div>
+        <div class="field"><label for="m-sector">Sector</label><select id="m-sector"><option value="farmer">Farmer</option><option value="farmworker">Farm worker</option><option value="fisherfolk">Fisherfolk</option></select></div>
+        <div class="field"><label for="m-province">Province</label><input type="text" id="m-province"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="m-barangay">Barangay</label><input type="text" id="m-barangay"></div>
+        <div class="field"><label for="m-municipality">Municipality / city</label><input type="text" id="m-municipality"></div>
+        <div class="field checks">
+          <label><input type="checkbox" id="m-active" checked> Active coop member</label>
+          <label><input type="checkbox" id="m-machinery"> Owns or operates farm machinery / motor banca</label>
+        </div>
+      </div>
+      <div class="field"><label for="m-notes">Notes</label><input type="text" id="m-notes"></div>
+
+      <h3 class="sub">Parcels</h3>
+      <div class="tablewrap">
+        <table class="breakdown parcels" id="parcel-table">
+          <thead><tr><th>Barangay</th><th>Municipality</th><th>Area (ha)</th><th>Tenure</th><th>Crops <span class="hint">comma-separated</span></th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="parcel-add">Add parcel</button>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary">Save member</button>
+        <button type="button" class="btn ghost" id="member-new">Clear form</button>
+        <button type="button" class="btn ghost" id="member-delete" disabled>Delete member</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- programmes -->
+  <section class="card panel" id="panel-programs" hidden>
+    <h2>Programmes and their eligibility rules</h2>
+    <p class="hint">Start from a preset and edit it to the season's guidelines. Every preset number is a starting value — check current rules with your municipal agriculture office.</p>
+    <div class="btnrow" id="preset-buttons"></div>
+    <div class="tablewrap">
+      <table class="breakdown" id="program-table">
+        <thead><tr><th>Programme</th><th>Rule summary</th><th>Benefit</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub" id="program-form-title">Add a programme</h3>
+    <form id="program-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="p-name">Name</label><input type="text" id="p-name" required></div>
+        <div class="field"><label for="p-basis">Basis <span class="hint">where the rule comes from</span></label><input type="text" id="p-basis"></div>
+      </div>
+      <div class="field"><label for="p-note">Note</label><input type="text" id="p-note"></div>
+      <div class="row3">
+        <div class="field checks">
+          <label><input type="checkbox" id="p-registered"> RSBSA registration required</label>
+          <label><input type="checkbox" id="p-active"> Active coop member required</label>
+          <label><input type="checkbox" id="p-machinery"> Must own/operate machinery</label>
+        </div>
+        <div class="field"><label for="p-updated">RSBSA updated on or after <span class="hint">blank: any</span></label><input type="date" id="p-updated"></div>
+        <div class="field"><label for="p-sectors">Sectors <span class="hint">blank: any</span></label><input type="text" id="p-sectors" placeholder="farmer, fisherfolk"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-crops">Crops counted <span class="hint">blank: all parcels</span></label><input type="text" id="p-crops" placeholder="rice"></div>
+        <div class="field"><label for="p-tenures">Tenures counted <span class="hint">blank: any</span></label><input type="text" id="p-tenures" placeholder="owner, tenant"></div>
+        <div class="field"><label for="p-munis">Covered municipalities <span class="hint">blank: anywhere</span></label><input type="text" id="p-munis"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-minarea">Minimum counted area (ha)</label><input type="text" id="p-minarea" inputmode="decimal" placeholder="none"></div>
+        <div class="field"><label for="p-maxarea">Maximum counted area (ha)</label><input type="text" id="p-maxarea" inputmode="decimal" placeholder="none"></div>
+        <div class="field"><label for="p-perseason">Claims per member per season</label><input type="number" id="p-perseason" min="1" step="1" value="1"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-unit">Goods unit <span class="hint">blank: cash only</span></label><input type="text" id="p-unit" placeholder="bag (20 kg)"></div>
+        <div class="field"><label for="p-unitsperha">Units per hectare</label><input type="number" id="p-unitsperha" min="0" step="1" value="0"></div>
+        <div class="field"><label for="p-maxunits">Max units <span class="hint">0: no cap</span></label><input type="number" id="p-maxunits" min="0" step="1" value="0"></div>
+      </div>
+      <div class="field checks"><label><input type="checkbox" id="p-roundup"> A part-hectare earns a whole unit (round up)</label></div>
+      <div class="row3">
+        <div class="field"><label for="p-fixed">Fixed cash per member (₱)</label><input type="text" id="p-fixed" inputmode="decimal" value="0"></div>
+        <div class="field"><label for="p-perha">Cash per hectare (₱)</label><input type="text" id="p-perha" inputmode="decimal" value="0"></div>
+        <div class="field"><label for="p-maxcash">Cash cap (₱) <span class="hint">0: no cap</span></label><input type="text" id="p-maxcash" inputmode="decimal" value="0"></div>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary">Save programme</button>
+        <button type="button" class="btn ghost" id="program-new">Clear form</button>
+        <button type="button" class="btn ghost" id="program-delete" disabled>Delete programme</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- claims -->
+  <section class="card panel" id="panel-claims" hidden>
+    <h2>Claims ledger</h2>
+    <h3 class="sub" id="claim-form-title">Record a claim</h3>
+    <form id="claim-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="c-member">Member</label><select id="c-member" required></select></div>
+        <div class="field"><label for="c-program">Programme</label><select id="c-program" required></select></div>
+        <div class="field"><label for="c-season">Season</label><input type="text" id="c-season" list="season-list" required></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="c-status">Status</label><select id="c-status"><option value="listed">Listed / endorsed</option><option value="released">Released for pickup</option><option value="received">Received by member</option><option value="cancelled">Cancelled</option></select></div>
+        <div class="field"><label for="c-date">Date</label><input type="date" id="c-date"></div>
+        <div class="field"><label for="c-ref">Voucher / control no.</label><input type="text" id="c-ref"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="c-units">Units</label><input type="number" id="c-units" min="0" step="1" value="0"></div>
+        <div class="field"><label for="c-amount">Amount (₱)</label><input type="text" id="c-amount" inputmode="decimal" value="0"></div>
+        <div class="field"><label for="c-note">Note</label><input type="text" id="c-note"></div>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary">Save claim</button>
+        <button type="button" class="btn ghost" id="claim-new">Clear form</button>
+      </div>
+    </form>
+    <div class="tablewrap">
+      <table class="breakdown" id="claim-table">
+        <thead><tr><th>Season</th><th>Member</th><th>Programme</th><th>Status</th><th>Date</th><th class="num">Units</th><th class="num">Amount</th><th>Reference</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- data -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Import and export</h2>
+    <div class="field"><label for="coop-name">Coop / office name</label><div class="btnrow"><input type="text" id="coop-name"><button type="button" class="btn ghost" id="coop-save">Save</button></div></div>
+    <h3 class="sub">Bring members in from a spreadsheet</h3>
+    <p class="hint">One row per parcel; a member with several parcels repeats their own columns on each row. Rows are matched to existing members by RSBSA number (or name when there is none) and replace them; claims stay attached. Nothing is imported unless every row is valid. Columns:</p>
+    <p><code id="csv-columns"></code></p>
+    <div class="btnrow">
+      <input type="file" id="import-file" accept=".csv,text/csv" aria-label="Members CSV file">
+      <button type="button" class="btn primary" id="import-go">Import CSV</button>
+      <a class="btn ghost" href="api/members.csv" download>Export members CSV</a>
+    </div>
+    <p class="note">Your data lives in one JSON file on this machine (shown at the top right). Back it up like any other file. It holds farmers' names, RSBSA numbers and landholdings: treat it as personal data under the Data Privacy Act of 2012 (RA 10173).</p>
+  </section>
+
+</main>
+
+<footer class="foot"><div class="wrap"><span>Part of <strong>Open MSME</strong> · MIT licence</span><span>Nothing leaves this machine</span></div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

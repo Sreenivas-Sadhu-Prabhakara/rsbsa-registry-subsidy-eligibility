@@ -1,0 +1,76 @@
+/* RSBSA Registry & Subsidy Eligibility — the few components the shared kit
+   does not carry. Built from the kit's tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; flex-wrap: wrap; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
+.panel p.hint, .panel > p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+input[type=date], input[type=file] { width: 100%; font: inherit; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+input[type=date]:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+.field.checks { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
+.field.checks label { display: flex; gap: 8px; align-items: baseline; font-size: .86rem; color: var(--ink-2); cursor: pointer; }
+.btnrow input[type=text] { flex: 1 1 220px; }
+.btnrow input[type=file] { flex: 1 1 240px; width: auto; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 16px; }
+.counts .c { flex: 1 1 120px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+
+/* status chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+.breakdown td.mono { font-family: var(--mono); font-size: .8rem; }
+.breakdown td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+.breakdown td.why { font-size: .8rem; color: var(--ink-2); max-width: 340px; }
+.breakdown td.why .flag { display: block; color: var(--bad); }
+.breakdown tr.bad td { background: color-mix(in srgb, var(--bad) 6%, transparent); }
+.breakdown td.acts { white-space: nowrap; }
+.breakdown button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.breakdown button:hover { color: var(--ink); border-color: var(--ink-3); }
+.breakdown button.danger:hover { color: var(--bad); border-color: var(--bad); }
+table.parcels input, table.parcels select { min-width: 90px; padding: 6px 8px; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28ch; }
+#csv-columns { overflow-wrap: anywhere; }
+
+@media (max-width: 620px) {
+  .row2, .row3 { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file, .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .btnrow, form, .hero .lede, .hero .who { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+}
