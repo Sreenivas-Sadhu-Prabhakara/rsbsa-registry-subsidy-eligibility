@@ -57,7 +57,7 @@
     <datalist id="season-list"></datalist>
     <p class="hint" id="board-basis"></p>
     <div class="counts" id="board-counts"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="board-table">
         <thead><tr><th>Status</th><th>Member</th><th>RSBSA no.</th><th class="num">Counted ha</th><th class="num">Entitled</th><th class="num">Claimed</th><th>Why / flags</th><th></th></tr></thead>
         <tbody></tbody>
@@ -71,7 +71,7 @@
   <section class="card panel" id="panel-members" hidden>
     <h2>Members and their parcels</h2>
     <div class="field"><label for="member-filter">Find <span class="hint">name, RSBSA number or barangay</span></label><input type="text" id="member-filter"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="member-table">
         <thead><tr><th>Name</th><th>RSBSA no.</th><th>Status</th><th>Barangay</th><th class="num">Parcels</th><th class="num">Total ha</th><th></th></tr></thead>
         <tbody></tbody>
@@ -101,7 +101,7 @@
       <div class="field"><label for="m-notes">Notes</label><input type="text" id="m-notes"></div>
 
       <h3 class="sub">Parcels</h3>
-      <div class="tablewrap">
+      <div tabindex="0" class="tablewrap">
         <table class="breakdown parcels" id="parcel-table">
           <thead><tr><th>Barangay</th><th>Municipality</th><th>Area (ha)</th><th>Tenure</th><th>Crops <span class="hint">comma-separated</span></th><th></th></tr></thead>
           <tbody></tbody>
@@ -123,7 +123,7 @@
     <h2>Programmes and their eligibility rules</h2>
     <p class="hint">Start from a preset and edit it to the season's guidelines. Every preset number is a starting value — check current rules with your municipal agriculture office.</p>
     <div class="btnrow" id="preset-buttons"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="program-table">
         <thead><tr><th>Programme</th><th>Rule summary</th><th>Benefit</th><th></th></tr></thead>
         <tbody></tbody>
@@ -200,7 +200,7 @@
         <button type="button" class="btn ghost" id="claim-new">Clear form</button>
       </div>
     </form>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="claim-table">
         <thead><tr><th>Season</th><th>Member</th><th>Programme</th><th>Status</th><th>Date</th><th class="num">Units</th><th class="num">Amount</th><th>Reference</th><th></th></tr></thead>
         <tbody></tbody>
