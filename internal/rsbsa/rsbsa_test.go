@@ -89,12 +89,102 @@ func rffa() Program {
 	return Presets()[1].Program
 }
 
+func presetProgram(t *testing.T, key string) Program {
+	t.Helper()
+	for _, p := range Presets() {
+		if p.Key == key {
+			return p.Program
+		}
+	}
+	t.Fatalf("no preset %q", key)
+	return Program{}
+}
+
+// The RFFA preset carries PHP 7,000 (DA MO 55 s.2024) and the earlier-round
+// preset PHP 5,000; both keep the 2-hectare ceiling, which is tested on its
+// last square metre and the first one over.
+func TestRFFARounds(t *testing.T) {
+	cur, old := presetProgram(t, "rffa"), presetProgram(t, "rffa-earlier")
+	if cur.FixedCentavos != 700000 || old.FixedCentavos != 500000 {
+		t.Fatalf("RFFA amounts: current %d, earlier %d", cur.FixedCentavos, old.FixedCentavos)
+	}
+	at := member("At", "03-49-17-012-000001", rice("2", "owner"))
+	at.RSBSAStatus = StatusRegistered
+	over := member("Over", "03-49-17-012-000002", Parcel{AreaSqm: 2*SqmPerHectare + 1, Tenure: "owner", Crops: []string{"rice"}})
+	over.RSBSAStatus = StatusRegistered
+	for _, p := range []Program{cur, old} {
+		if e := Evaluate(at, p); !e.Eligible || e.AmountCentavos != p.FixedCentavos {
+			t.Errorf("%s: exactly 2 ha must be eligible for %d, got %+v", p.Name, p.FixedCentavos, e)
+		}
+		if Evaluate(over, p).Eligible {
+			t.Errorf("%s: 2 ha and 1 sqm must not be eligible", p.Name)
+		}
+	}
+}
+
+// A programme saved from the old PHP 5,000 preset keeps its amount until the
+// coop answers; both answers keep every other rule it edited, and the claims
+// keep their recorded amounts. A received PHP 5,000 under PHP 7,000 is flagged.
+func TestOldRFFAProgrammeIsFlaggedNotChanged(t *testing.T) {
+	r := New()
+	old := rffaEarlier()
+	old.Name = OldRFFAName
+	old.Basis = "our coop's own wording" // something the coop edited
+	saved, err := r.UpsertProgram(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := r.UpsertMember(member("Ana", "03-49-17-012-000001", rice("1", "owner")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.UpsertClaim(Claim{MemberID: m.ID, ProgramID: saved.ID, Season: "2025 WS", Status: ClaimReceived, AmountCentavos: 500000}); err != nil {
+		t.Fatal(err)
+	}
+	n := r.StalePrograms()
+	if len(n) != 1 || n[0].ProgramID != saved.ID || n[0].Now != 700000 || n[0].Since != "3 December 2024" {
+		t.Fatalf("notice %+v", n)
+	}
+	if r.Programs[0].FixedCentavos != 500000 {
+		t.Fatal("the saved programme changed without being asked")
+	}
+
+	// Earlier round: amount kept, renamed, notice gone.
+	r2 := *r
+	r2.Programs = append([]Program{}, r.Programs...)
+	p, err := r2.SetRFFARound(saved.ID, false)
+	if err != nil || p.FixedCentavos != 500000 || p.Name == OldRFFAName || len(r2.StalePrograms()) != 0 {
+		t.Fatalf("earlier round: %+v %v", p, err)
+	}
+
+	// Current round: PHP 7,000, the edited rule survives, the claim keeps 5,000
+	// and the board flags the PHP 2,000 shortfall.
+	p, err = r.SetRFFARound(saved.ID, true)
+	if err != nil || p.FixedCentavos != 700000 || p.Basis != "our coop's own wording" || len(r.StalePrograms()) != 0 {
+		t.Fatalf("current round: %+v %v", p, err)
+	}
+	if r.Claims[0].AmountCentavos != 500000 {
+		t.Fatal("a recorded claim changed value")
+	}
+	b, err := r.BuildBoard(saved.ID, "2025 WS")
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := b.Rows[0]
+	if row.State != StateReceived || len(row.Flags) == 0 || !strings.Contains(row.Flags[0], "short ₱2000.00") {
+		t.Fatalf("underpaid member must be flagged: %+v", row)
+	}
+	if _, err := r.SetRFFARound(saved.ID, true); err == nil {
+		t.Error("a programme no longer on the old preset must not be rewritten again")
+	}
+}
+
 func TestEvaluateRFFA(t *testing.T) {
 	prog := rffa()
 	small := member("Small", "03-49-17-012-000001", rice("1.2", "owner"), Parcel{AreaSqm: 5000, Tenure: "owner", Crops: []string{"corn"}})
 	small.RSBSAStatus = StatusRegistered
 	e := Evaluate(small, prog)
-	if !e.Eligible || e.AmountCentavos != 500000 || e.CountedAreaSqm != 12000 || e.CountedParcels != 1 {
+	if !e.Eligible || e.AmountCentavos != 700000 || e.CountedAreaSqm != 12000 || e.CountedParcels != 1 {
 		t.Fatalf("small rice farmer: %+v", e)
 	}
 
@@ -182,7 +272,7 @@ func TestEvaluateFilters(t *testing.T) {
 }
 
 func TestFuelPresetNeedsNoParcel(t *testing.T) {
-	prog := Presets()[3].Program
+	prog := presetProgram(t, "fuel-assistance")
 	prog.FixedCentavos = 300000
 	boat := Member{Name: "Boat", RSBSANo: "4", RSBSAStatus: StatusRegistered, Sector: SectorFisherfolk, UsesMachinery: true}
 	if e := Evaluate(boat, prog); !e.Eligible || e.AmountCentavos != 300000 {
@@ -225,9 +315,9 @@ func TestBoardStates(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	claim("Ana", ClaimReceived, 500000)
-	claim("Ben", ClaimReleased, 500000)  // not eligible
-	claim("Dan", ClaimReceived, 500000)  // two claims, limit one
+	claim("Ana", ClaimReceived, 700000)
+	claim("Ben", ClaimReleased, 700000)  // not eligible
+	claim("Dan", ClaimReceived, 700000)  // two claims, limit one
 	claim("Dan", ClaimListed, 0)         //
 	claim("Cora", ClaimCancelled, 50000) // cancelled is ignored
 	// a claim in another season does not count here
@@ -252,7 +342,7 @@ func TestBoardStates(t *testing.T) {
 	if b.Rows[0].Name != "Ben" || b.Rows[1].Name != "Dan" {
 		t.Errorf("board not worst-first: %s, %s", b.Rows[0].Name, b.Rows[1].Name)
 	}
-	if b.Totals.Eligible != 3 || b.Totals.EntitledCentavos != 1500000 || b.Totals.ReceivedCentavos != 1000000 {
+	if b.Totals.Eligible != 3 || b.Totals.EntitledCentavos != 2100000 || b.Totals.ReceivedCentavos != 1400000 {
 		t.Errorf("totals %+v", b.Totals)
 	}
 	if _, err := r.BuildBoard("P-9999", "x"); err == nil {
@@ -265,11 +355,11 @@ func TestBoardStates(t *testing.T) {
 
 func TestBoardOverAmount(t *testing.T) {
 	r, prog := seeded(t)
-	if _, err := r.UpsertClaim(Claim{MemberID: r.Members[0].ID, ProgramID: prog.ID, Season: "S", Status: ClaimReceived, AmountCentavos: 600000}); err != nil {
+	if _, err := r.UpsertClaim(Claim{MemberID: r.Members[0].ID, ProgramID: prog.ID, Season: "S", Status: ClaimReceived, AmountCentavos: 800000}); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := r.BuildBoard(prog.ID, "S")
-	if b.Rows[0].State != StateOverClaimed || !strings.Contains(b.Rows[0].Flags[0], "₱6000.00") {
+	if b.Rows[0].State != StateOverClaimed || !strings.Contains(b.Rows[0].Flags[0], "₱8000.00") {
 		t.Errorf("over amount not flagged: %+v", b.Rows[0])
 	}
 }

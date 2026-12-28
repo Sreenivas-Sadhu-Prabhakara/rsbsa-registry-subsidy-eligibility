@@ -67,7 +67,7 @@ func TestEndToEnd(t *testing.T) {
 	}
 	ana := st.Members[0]
 
-	claim := `{"memberId":"` + ana.ID + `","programId":"` + prog.ID + `","season":"2026 DS","status":"received","amountCentavos":500000,"reference":"RFFA-001"}`
+	claim := `{"memberId":"` + ana.ID + `","programId":"` + prog.ID + `","season":"2026 DS","status":"received","amountCentavos":700000,"reference":"RFFA-001"}`
 	var c rsbsa.Claim
 	if code := call(t, srv, "PUT", "/api/claim", claim, &c); code != 200 || c.ID == "" {
 		t.Fatalf("claim: %d %+v", code, c)
@@ -75,7 +75,7 @@ func TestEndToEnd(t *testing.T) {
 
 	var b rsbsa.Board
 	call(t, srv, "GET", "/api/board?program="+prog.ID+"&season=2026%20DS", "", &b)
-	if b.Totals.Eligible != 1 || b.Totals.ReceivedCentavos != 500000 || b.Totals.ByState[rsbsa.StateReceived] != 1 {
+	if b.Totals.Eligible != 1 || b.Totals.ReceivedCentavos != 700000 || b.Totals.ByState[rsbsa.StateReceived] != 1 {
 		t.Errorf("board totals %+v", b.Totals)
 	}
 
@@ -85,7 +85,7 @@ func TestEndToEnd(t *testing.T) {
 	}
 	raw, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if !strings.Contains(resp.Header.Get("Content-Disposition"), "eligibility-rice-farmers-financial-assistance-rffa-2026-ds.csv") || !strings.Contains(string(raw), "RFFA-001") {
+	if !strings.Contains(resp.Header.Get("Content-Disposition"), "eligibility-rffa-php-7-000-da-mo-55-s-2024-2026-ds.csv") || !strings.Contains(string(raw), "RFFA-001") {
 		t.Errorf("board csv: %s / %s", resp.Header.Get("Content-Disposition"), raw)
 	}
 
@@ -141,5 +141,39 @@ func TestOpenStoreEdgeCases(t *testing.T) {
 func TestFileSafe(t *testing.T) {
 	if got := fileSafe("RCEF seed — 2026 DS!"); got != "rcef-seed-2026-ds" {
 		t.Errorf("fileSafe = %q", got)
+	}
+}
+
+// A data file saved with the old PHP 5,000 RFFA preset opens unchanged, the
+// state names it as out of date, and the one action updates only that.
+func TestOldRFFAFileOpensAndIsFlagged(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.json")
+	old := `{"coop":"C","members":[],"programs":[{"id":"P-0001","name":"Rice Farmers Financial Assistance (RFFA)","basis":"b","note":"n","requireRegistered":true,"sectors":["farmer"],"crops":["rice"],"maxAreaSqm":20000,"fixedCentavos":500000,"claimsPerSeason":1}],"claims":[],"nextId":2}`
+	if err := os.WriteFile(path, []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := OpenStore(path)
+	if err != nil {
+		t.Fatalf("old file must open: %v", err)
+	}
+	srv := httptest.NewServer(NewServer(store, fstest.MapFS{"index.html": {Data: []byte("x")}}))
+	defer srv.Close()
+
+	var st stateResponse
+	call(t, srv, "GET", "/api/state", "", &st)
+	if st.Programs[0].FixedCentavos != 500000 || len(st.Stale) != 1 || st.Stale[0].ProgramID != "P-0001" {
+		t.Fatalf("state programs %+v stale %+v", st.Programs, st.Stale)
+	}
+	var e map[string]string
+	if code := call(t, srv, "POST", "/api/program/rffa-round?id=P-0001&round=maybe", "", &e); code != 400 {
+		t.Fatalf("bad round: %d", code)
+	}
+	var p rsbsa.Program
+	if code := call(t, srv, "POST", "/api/program/rffa-round?id=P-0001&round=current", "", &p); code != 200 || p.FixedCentavos != 700000 {
+		t.Fatalf("current round: %d %+v", code, p)
+	}
+	call(t, srv, "GET", "/api/state", "", &st)
+	if len(st.Stale) != 0 {
+		t.Fatalf("notice should be gone: %+v", st.Stale)
 	}
 }

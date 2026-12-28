@@ -1,1 +1,4 @@
 :root{--tool:#15803d}
+
+/* Long tool name: let it wrap on a phone so the Theme button stays on screen. */
+@media (max-width: 480px) { .topbar .brand { white-space: normal; min-width: 0; line-height: 1.15; font-size: .9rem; } }

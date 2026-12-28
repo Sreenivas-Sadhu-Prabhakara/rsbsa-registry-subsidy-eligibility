@@ -123,6 +123,7 @@
       drawPrograms();
       drawClaims();
       drawPresets();
+      drawStale();
     }).catch(function (e) { flash(e.message, "bad"); });
   }
 
@@ -350,6 +351,30 @@
       edit.addEventListener("click", function () { editProgram(p); });
       acts.appendChild(edit); tr.appendChild(acts);
       tbody.appendChild(tr);
+    });
+  }
+
+  // Programmes saved from an old preset whose amount was out of date. Nothing
+  // changes until the coop picks one of the two answers.
+  function drawStale() {
+    var box = byId("stale"); clear(box);
+    (state.stale || []).forEach(function (n) {
+      var div = el("div", "note"); div.setAttribute("role", "status");
+      div.appendChild(el("p", null, "Out of date since " + n.since + ": " + n.name + ". " + n.message));
+      var row = el("div", "btnrow");
+      [["current", "This is the FY 2023-2024 round or later: use PHP 7,000"],
+       ["earlier", "This is an earlier round: keep PHP 5,000"]].forEach(function (c) {
+        var b = el("button", "btn", c[1]); b.type = "button";
+        b.addEventListener("click", function () {
+          api("POST", "api/program/rffa-round?id=" + encodeURIComponent(n.programId) + "&round=" + c[0]).then(function (p) {
+            flash("Saved " + p.name + ".", "ok");
+            return load();
+          }).catch(function (e) { flash(e.message, "bad"); });
+        });
+        row.appendChild(b);
+      });
+      div.appendChild(row);
+      box.appendChild(div);
     });
   }
 

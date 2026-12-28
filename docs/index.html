@@ -49,17 +49,17 @@
     <p><strong>It moves data in and out of spreadsheets.</strong> Import members from a CSV (one row per parcel), export them back in the same layout, and export any programme-season board as a master list CSV with entitlement, claims, references and reasons.</p>
 
     <h2>A worked example</h2>
-    <p>A coop in Muñoz, Nueva Ecija adds the RFFA preset (cash, rice farmers, counted area at most 2 hectares, PHP 5,000 flat — starting values to check) and four members, then opens the board for <code>2026 DS</code>:</p>
+    <p>A coop in Muñoz, Nueva Ecija adds the RFFA preset (cash, rice farmers, counted area at most 2 hectares, PHP 7,000 flat under DA Memorandum Order 55 s.2024 — starting values to check) and four members, then opens the board for <code>2026 DS</code>:</p>
     <table class="breakdown">
       <thead><tr><th>Member</th><th>RSBSA</th><th class="num">Rice area</th><th>Result</th></tr></thead>
       <tbody>
-        <tr><td>Ana Cruz</td><td>registered</td><td class="num">1.3 ha</td><td>Eligible, ₱5,000.00 — claim recorded as received (RFFA-0001)</td></tr>
-        <tr><td>Cora Reyes</td><td>registered</td><td class="num">0.75 ha</td><td>Eligible, ₱5,000.00 — not yet claimed</td></tr>
+        <tr><td>Ana Cruz</td><td>registered</td><td class="num">1.3 ha</td><td>Eligible, ₱7,000.00 — claim recorded as received (RFFA-0001)</td></tr>
+        <tr><td>Cora Reyes</td><td>registered</td><td class="num">0.75 ha</td><td>Eligible, ₱7,000.00 — not yet claimed</td></tr>
         <tr><td>Ben Santos</td><td>registered</td><td class="num">2.5 ha</td><td>Not eligible — counted area at most 2 ha: 2.5 ha</td></tr>
         <tr><td>Dan Lopez</td><td>pending</td><td class="num">1 ha</td><td>Not eligible — enrolment pending; no confirmed RSBSA number</td></tr>
       </tbody>
     </table>
-    <p>Totals: 2 of 4 eligible, 2.05 eligible hectares, ₱10,000.00 entitled, ₱5,000.00 received, one member still owed. Switch the board to the RCEF seed preset (2 bags per hectare, a part-hectare earns a whole bag) and the same register gives Ana 3 bags (2.6 rounded up), Ben 5 and Cora 2 — 10 bags in all; Dan is still out until his RSBSA number is confirmed. Had someone recorded an RFFA release to Ben, his row would sit at the top in red as <em>claimed, not eligible</em>.</p>
+    <p>Totals: 2 of 4 eligible, 2.05 eligible hectares, ₱14,000.00 entitled, ₱7,000.00 received, one member still owed. Had Ana's release been recorded at ₱5,000, the amount of earlier rounds, her row would carry the flag <em>₱5000.00 recorded against an entitlement of ₱7000.00: short ₱2000.00</em>. Switch the board to the RCEF seed preset (2 bags per hectare, a part-hectare earns a whole bag) and the same register gives Ana 3 bags (2.6 rounded up), Ben 5 and Cora 2 — 10 bags in all; Dan is still out until his RSBSA number is confirmed. Had someone recorded an RFFA release to Ben, his row would sit at the top in red as <em>claimed, not eligible</em>.</p>
 
     <h2>The rules it implements</h2>
     <table class="breakdown">
@@ -67,12 +67,12 @@
       <tbody>
         <tr><td>Benefits gate on RSBSA registration</td><td>Registry System for Basic Sectors in Agriculture (RSBSA), maintained by the Department of Agriculture</td><td>A per-programme switch. Pending enrolment does not count as registered.</td></tr>
         <tr><td>RCEF seed for rice farmers</td><td>Rice Competitiveness Enhancement Fund, created by the Rice Tariffication Law (Republic Act No. 11203)</td><td>Preset: RSBSA-registered farmers, rice parcels only, goods per hectare. Bags per hectare are a starting value — check current rules.</td></tr>
-        <tr><td>Rice Farmers Financial Assistance</td><td>Cash assistance to small rice farmers funded under RA 11203</td><td>Preset: rice parcels, at most 2 ha counted, PHP 5,000 flat. Both are commonly reported figures from past rounds — check current rules.</td></tr>
+        <tr><td>Rice Farmers Financial Assistance</td><td>Cash assistance to small rice farmers funded under RA 11203</td><td>Two presets, both rice parcels and at most 2 ha counted: PHP 7,000 flat (DA Memorandum Order 55 s.2024, 3 December 2024, for the FY 2023-2024 implementation) and PHP 5,000 for earlier rounds. Confirm the current round's amount with your DA regional office. A programme saved at PHP 5,000 from the old preset is flagged and changed only when you choose.</td></tr>
         <tr><td>Fertilizer vouchers, fuel support</td><td>DA programmes, guidelines issued per season</td><td>Presets with the rule shape only; the peso values are left at zero for you to enter.</td></tr>
         <tr><td>One claim per member per season</td><td>Programme practice</td><td>Editable per programme; extra claims are flagged, not refused.</td></tr>
       </tbody>
     </table>
-    <p>No section numbers, memorandum numbers or rates are asserted as current law. Programme guidelines change from season to season; every number lives in the programme form for you to set.</p>
+    <p>Apart from the RFFA amount, no section numbers, memorandum numbers or rates are asserted as current law. Programme guidelines change from season to season; every number lives in the programme form for you to set.</p>
 
     <h2>Install &amp; run</h2>
     <pre tabindex="0"># needs Go 1.25 or later; standard library only

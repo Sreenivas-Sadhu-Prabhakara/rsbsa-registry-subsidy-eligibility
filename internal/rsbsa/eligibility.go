@@ -257,6 +257,11 @@ func (r *Registry) BuildBoard(programID, season string) (Board, error) {
 		default:
 			row.State = StateIneligible
 		}
+		// A cash benefit received below the entitlement (for example PHP 5,000
+		// paid in a PHP 7,000 round) must not read as settled.
+		if row.State == StateReceived && (prog.FixedCentavos > 0 || prog.PerHaCentavos > 0) && row.ClaimAmount < ent.AmountCentavos {
+			row.Flags = append(row.Flags, fmt.Sprintf("₱%s recorded against an entitlement of ₱%s: short ₱%s", FormatPesos(row.ClaimAmount), FormatPesos(ent.AmountCentavos), FormatPesos(ent.AmountCentavos-row.ClaimAmount)))
+		}
 		if others, ok := dupes[m.RSBSANo]; ok && m.RSBSANo != "" && len(others) > 1 {
 			row.Flags = append(row.Flags, "RSBSA number shared with another member record")
 		}

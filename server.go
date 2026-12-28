@@ -54,6 +54,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("PUT /api/program", s.handlePutProgram)
 	s.mux.HandleFunc("DELETE /api/program", s.handleDelete(func(r *rsbsa.Registry, id string) error { return r.DeleteProgram(id) }))
 	s.mux.HandleFunc("POST /api/preset", s.handleAddPreset)
+	s.mux.HandleFunc("POST /api/program/rffa-round", s.handleRFFARound)
 	s.mux.HandleFunc("PUT /api/claim", s.handlePutClaim)
 	s.mux.HandleFunc("DELETE /api/claim", s.handleDelete(func(r *rsbsa.Registry, id string) error { return r.DeleteClaim(id) }))
 	s.mux.HandleFunc("PUT /api/coop", s.handlePutCoop)
@@ -61,15 +62,16 @@ func (s *Server) routes() {
 }
 
 type stateResponse struct {
-	DataFile string          `json:"dataFile"`
-	Coop     string          `json:"coop"`
-	Members  []rsbsa.Member  `json:"members"`
-	Programs []rsbsa.Program `json:"programs"`
-	Claims   []rsbsa.Claim   `json:"claims"`
-	Seasons  []string        `json:"seasons"`
-	Presets  []rsbsa.Preset  `json:"presets"`
-	Tenures  []string        `json:"tenures"`
-	Columns  []string        `json:"columns"`
+	DataFile string                `json:"dataFile"`
+	Coop     string                `json:"coop"`
+	Members  []rsbsa.Member        `json:"members"`
+	Programs []rsbsa.Program       `json:"programs"`
+	Stale    []rsbsa.ProgramNotice `json:"stale"`
+	Claims   []rsbsa.Claim         `json:"claims"`
+	Seasons  []string              `json:"seasons"`
+	Presets  []rsbsa.Preset        `json:"presets"`
+	Tenures  []string              `json:"tenures"`
+	Columns  []string              `json:"columns"`
 }
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
@@ -78,6 +80,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		out.Coop = reg.Coop
 		out.Members = append([]rsbsa.Member{}, reg.Members...)
 		out.Programs = append([]rsbsa.Program{}, reg.Programs...)
+		out.Stale = reg.StalePrograms()
 		out.Claims = append([]rsbsa.Claim{}, reg.Claims...)
 		out.Seasons = reg.Seasons()
 	})
@@ -158,6 +161,26 @@ func (s *Server) handleAddPreset(w http.ResponseWriter, r *http.Request) {
 	key := r.URL.Query().Get("key")
 	var out rsbsa.Program
 	if err := s.store.Write(func(reg *rsbsa.Registry) (err error) { out, err = reg.AddPreset(key); return }); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handleRFFARound answers the out-of-date RFFA notice: round=current takes
+// PHP 7,000, round=earlier keeps PHP 5,000 as an earlier round.
+func (s *Server) handleRFFARound(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	round := q.Get("round")
+	if round != "current" && round != "earlier" {
+		writeError(w, http.StatusBadRequest, errors.New("round must be current or earlier"))
+		return
+	}
+	var out rsbsa.Program
+	if err := s.store.Write(func(reg *rsbsa.Registry) (err error) {
+		out, err = reg.SetRFFARound(q.Get("id"), round == "current")
+		return
+	}); err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
