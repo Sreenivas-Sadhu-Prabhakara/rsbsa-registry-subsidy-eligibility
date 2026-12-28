@@ -148,6 +148,15 @@ func TestOldRFFAProgrammeIsFlaggedNotChanged(t *testing.T) {
 	if r.Programs[0].FixedCentavos != 500000 {
 		t.Fatal("the saved programme changed without being asked")
 	}
+	// One programme cannot hold both amounts: the notice names the seasons an
+	// answer would re-rate and the way to keep an earlier season at PHP 5,000.
+	if _, err := r.UpsertClaim(Claim{MemberID: m.ID, ProgramID: saved.ID, Season: "2023 DS", Status: ClaimReceived, AmountCentavos: 500000}); err != nil {
+		t.Fatal(err)
+	}
+	if msg := r.StalePrograms()[0].Message; !strings.Contains(msg, "for: 2023 DS, 2025 WS.") || !strings.Contains(msg, "add the PHP 7,000 preset as a new programme") {
+		t.Fatalf("notice must name the seasons and the split: %q", msg)
+	}
+	r.Claims = r.Claims[:1]
 
 	// Earlier round: amount kept, renamed, notice gone.
 	r2 := *r

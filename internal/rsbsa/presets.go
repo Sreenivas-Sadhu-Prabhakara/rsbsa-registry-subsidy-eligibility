@@ -3,6 +3,7 @@ package rsbsa
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Preset is a starting programme the coop can add and then edit. Every
@@ -115,10 +116,23 @@ func (r *Registry) StalePrograms() []ProgramNotice {
 	out := []ProgramNotice{}
 	for _, p := range r.Programs {
 		if p.Name == OldRFFAName && p.FixedCentavos == RFFACentavosEarlier {
+			// Programmes carry no per-season amount, so name the seasons the
+			// answer will re-rate.
+			var seasons []string
+			for _, c := range r.Claims {
+				if c.ProgramID == p.ID && c.Status != ClaimCancelled && !slices.Contains(seasons, c.Season) {
+					seasons = append(seasons, c.Season)
+				}
+			}
+			slices.Sort(seasons)
+			held := "No claims are recorded under it yet."
+			if len(seasons) > 0 {
+				held = "Claims are recorded under it for: " + strings.Join(seasons, ", ") + "."
+			}
 			out = append(out, ProgramNotice{
 				ProgramID: p.ID, Name: p.Name, Saved: p.FixedCentavos, Now: RFFACentavosMO55,
 				Since:   "3 December 2024",
-				Message: "This programme pays PHP 5,000, the amount of RFFA rounds before DA Memorandum Order 55 s.2024 (3 December 2024), which set PHP 7,000 per farmer for the FY 2023-2024 implementation. If this programme tracks that round or a later one, every entitled total is PHP 2,000 short per member and a member paid PHP 5,000 looks fully paid. Changing the amount changes the board for every season of this programme; claims keep the amounts recorded.",
+				Message: "This programme pays PHP 5,000, the amount of RFFA rounds before DA Memorandum Order 55 s.2024 (3 December 2024), which set PHP 7,000 per farmer for the FY 2023-2024 implementation. If this programme tracks that round or a later one, every entitled total is PHP 2,000 short per member and a member paid PHP 5,000 looks fully paid. Changing the amount changes the board for every season of this programme; claims keep the amounts recorded. " + held + " If those seasons span both rounds, keep PHP 5,000 here, add the PHP 7,000 preset as a new programme, and move the later seasons' claims to it in the Claims ledger.",
 			})
 		}
 	}
